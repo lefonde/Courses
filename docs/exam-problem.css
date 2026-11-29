@@ -53,6 +53,10 @@
 .exam-problem :focus-visible,.study-math-block:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .exam-problem h2:focus,.exam-problem h1:focus{outline:none}
 /* Reusable question-page sample. Existing lesson presentation is preserved. */
+.problem-verbatim .problem-nav{flex-wrap:nowrap;overflow-x:auto}
+.problem-verbatim .problem-nav button{flex-shrink:0}
+.problem-verbatim .problem-body blockquote{margin:20px 0;padding:12px 20px;border-inline-start:3px solid var(--line);background:var(--panel)}
+.problem-verbatim .problem-body code{white-space:normal;overflow-wrap:anywhere;unicode-bidi:isolate}
 .problem-template{max-width:1040px}
 .problem-template .problem-heading{padding-bottom:30px}
 .problem-template .problem-kicker{align-items:center;gap:10px;font-size:12px}

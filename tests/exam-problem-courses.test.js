@@ -90,3 +90,14 @@ test('missing sample body shows an honest recoverable load error',async()=>{
   assert.match(html,/דף הלימוד לא נטען/);assert.match(html,/data-problem-retry/);
   assert.doesNotMatch(html,/סוף דף הדוגמה/);
 });
+
+test('verbatim import preserves the supplied title and adds no teaching introduction or completion claim',async()=>{
+  const h=readerHarness();
+  Object.assign(h.meta,{title:'Supplied title — unchanged',lead:'',instruction:'',notice:'',contentMode:'verbatim'});
+  const html=await h.open();
+  assert.match(html,/Supplied title — unchanged/);
+  assert.match(html,/problem-verbatim/);
+  assert.doesNotMatch(html,/problem-lead|problem-instruction|problem-preview-notice|הדוגמה כוללת הסבר|data-problem-learned/);
+  assert.match(html,/data-problem-jump="problem-tools"/);
+  assert.match(html,/חזרה למפה/);
+});

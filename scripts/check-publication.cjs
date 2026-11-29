@@ -47,6 +47,17 @@ const NOV29_QUESTION_RELEASE_PATHS = [
   'docs/courses/advanced-algorithms/notebooklm-legacy-1.txt',
   'docs/exam-problem-ui.js', 'docs/exam-problem.css', 'docs/index.html'
 ];
+// A later instruction restores supplied wording exactly; this records copy
+// fidelity, never the source review of the earlier rewritten lesson.
+const NOV29_VERBATIM_RELEASE_PATH = 'course-content/notebooklm-verbatim-release-2026-11-29.json';
+const NOV29_VERBATIM_RELEASE_HASH = '1a5531359d9bb8e27eaae0bf96e02d641b10e743c8a5a1cf5971419ffa9c9ad1';
+const NOV29_VERBATIM_RELEASE_BASELINE = '71b82fcf809596238f371468c08af9b3043a54ac';
+const NOV29_VERBATIM_SOURCE_PATH = 'course-content/imports/legacy-1-notebooklm-original.md';
+const NOV29_VERBATIM_REVIEW_PATH = 'course-content/legacy-1-verbatim-review-2026-11-29.md';
+const NOV29_VERBATIM_ATTACHMENT_HASH = '8862a00fdad109aa49c40e6bda46a1237eda633d49a367340d535823dcc73e92';
+const NOV29_VERBATIM_RELEASE_PATHS = [NOV29_QUESTION_CONTENT_PATH,
+  'docs/courses/advanced-algorithms/exam-problem-pages.json',
+  'docs/exam-problem-ui.js', 'docs/exam-problem.css', 'docs/index.html'];
 const MANIFEST_PATH = 'course-content/review-status.json';
 const CATALOG_PATH = 'course-content/source-catalog.json';
 const APPROVED = [
@@ -191,6 +202,56 @@ function validateNov29QuestionRelease({authorization:a, files, baselineFiles, ma
   const full = validateManifest(manifest, new Map([...files].filter(([name]) => !name.startsWith('docs/vendor/'))), catalog);
   errors.push(...full.errors.filter(error => !/: status (needs-review|blocked) prevents publication$/.test(error)));
   return {ok:errors.length === 0, errors, mode:'authorized-first-question-review-2026-11-29', contentReviewScope:'historical-first-question', currentExamAlignment:'unconfirmed', legacyApprovalGranted:false};
+}
+
+function readNov29VerbatimReleaseAuthorization(bytes) {
+  if (hash(NOV29_VERBATIM_RELEASE_PATH, bytes) !== NOV29_VERBATIM_RELEASE_HASH) throw new Error('The verbatim correction authorization differs from the exact user-directed snapshot; do not refresh it for later edits');
+  return JSON.parse(bytes);
+}
+
+function validateNov29VerbatimRelease({authorization:a, files, baselineFiles, manifest, catalog, manifestBytes, catalogBytes, baselineManifestBytes, baselineCatalogBytes, importSourceBytes, fidelityReviewBytes, remoteBase}) {
+  const errors = [], fail = message => errors.push(message);
+  const text = value => typeof value === 'string' && value.trim().length > 0;
+  const identity = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!a || a.schemaVersion !== 1 || a.kind !== 'user-directed-verbatim-correction' || a.policyVersion !== POLICY_VERSION) return {ok:false, errors:['Missing or unsupported verbatim correction authorization']};
+  if (a.requestQuote !== 'You should not change the phrasing of the notebooklm generated text as you suck at this:' || a.priorPublicationRequest !== 'Publish the updated first-question page to the site so I can review it online.' || a.requestDate !== '2026-11-29' || !text(a.scope)) fail('Authorization must record the exact wording correction and prior publication request');
+  if (a.baselineCommit !== NOV29_VERBATIM_RELEASE_BASELINE) fail('Verbatim correction must use the previously published baseline');
+  if (remoteBase !== undefined && remoteBase !== NOV29_VERBATIM_RELEASE_BASELINE) fail('The publishing branch has moved since the authorized baseline; do not overwrite it');
+  if (a.contentReviewPerformed !== false || a.currentExamAlignment !== 'unconfirmed') fail('Verbatim copy review must not be described as academic or current-exam approval');
+  const source = a.importSource, review = a.fidelityReview;
+  if (!source || source.path !== NOV29_VERBATIM_SOURCE_PATH || source.attachmentSha256 !== NOV29_VERBATIM_ATTACHMENT_HASH || !importSourceBytes || source.sha256 !== hash(NOV29_VERBATIM_SOURCE_PATH, importSourceBytes)) fail('The exact supplied NotebookLM source must remain bound to this correction');
+  if (!review || !text(review.author) || !text(review.reviewer) || !text(review.note) || identity(review.author) === identity(review.reviewer)) fail('Verbatim integration requires an independent copy-fidelity review');
+  if (!review || review.record !== NOV29_VERBATIM_REVIEW_PATH || !fidelityReviewBytes || review.sha256 !== hash(NOV29_VERBATIM_REVIEW_PATH, fidelityReviewBytes) || review.contentPath !== NOV29_QUESTION_CONTENT_PATH || !files.has(NOV29_QUESTION_CONTENT_PATH) || review.contentSha256 !== hash(NOV29_QUESTION_CONTENT_PATH, files.get(NOV29_QUESTION_CONTENT_PATH))) fail('Copy-fidelity evidence must bind the exact report and rendered content');
+  if (a.reviewManifestHash !== hash(MANIFEST_PATH, manifestBytes) || a.sourceCatalogHash !== hash(CATALOG_PATH, catalogBytes)) fail('Review records or source catalog changed after authorization');
+  if (!baselineCatalogBytes || hash(CATALOG_PATH, catalogBytes) !== hash(CATALOG_PATH, baselineCatalogBytes)) fail('Verbatim correction cannot change the course source catalog');
+  const authorized = new Map();
+  if (!Array.isArray(a.files)) fail('Published snapshot requires a files array');
+  for (const row of Array.isArray(a.files) ? a.files : []) {
+    if (!row || !safePath(row.path) || !/^[a-f0-9]{64}$/.test(row.sha256 || '') || authorized.has(row.path)) {fail('Invalid or duplicate snapshot entry'); continue;}
+    authorized.set(row.path, row.sha256);
+  }
+  if (!sameSet([...authorized.keys()], [...files.keys()])) fail('Published file inventory differs from the authorized snapshot');
+  const changed = [];
+  for (const [name, bytes] of files) {
+    if (!safePath(name)) fail('Invalid published path');
+    const current = hash(name, bytes);
+    if (current !== authorized.get(name)) fail(`${name}: differs from the authorized snapshot`);
+    if (!baselineFiles.has(name) || current !== hash(name, baselineFiles.get(name))) changed.push(name);
+  }
+  if (!sameSet(a.changedPaths, NOV29_VERBATIM_RELEASE_PATHS) || !sameSet(changed, NOV29_VERBATIM_RELEASE_PATHS)) fail('Changed files must be exactly the five authorized verbatim correction files');
+  if (!sameSet(a.deletedPaths, []) || !sameSet([...baselineFiles.keys()], [...files.keys()])) fail('Verbatim correction cannot add or delete published files');
+  try {
+    const baselineManifest = JSON.parse(baselineManifestBytes);
+    if (!Array.isArray(baselineManifest.files) || !Array.isArray(manifest.files) || !sameSet(baselineManifest.files.map(row=>row.path), manifest.files.map(row=>row.path))) throw new Error('Changed review inventory');
+    for (const old of baselineManifest.files) {
+      const current = manifest.files.find(row => row.path === old.path);
+      if (!current || current.status !== old.status) fail(`${old.path}: baseline review status must be preserved`);
+      if ((old.status === 'approved' || !NOV29_VERBATIM_RELEASE_PATHS.includes(old.path)) && !isDeepStrictEqual(old, current)) fail(`${old.path}: existing approval or unrelated review evidence changed`);
+    }
+  } catch {fail('Verbatim correction requires unchanged baseline review inventory');}
+  const full = validateManifest(manifest, new Map([...files].filter(([name]) => !name.startsWith('docs/vendor/'))), catalog);
+  errors.push(...full.errors.filter(error => !/: status (needs-review|blocked) prevents publication$/.test(error)));
+  return {ok:errors.length === 0, errors, mode:'authorized-verbatim-correction-2026-11-29', contentReviewPerformed:false, currentExamAlignment:'unconfirmed', legacyApprovalGranted:false};
 }
 
 function validateSiteRelease(input) {
@@ -342,6 +403,15 @@ function checkPublication({root = path.resolve(__dirname, '..'), revision, remot
       walk('docs');
     }
     const manifestBytes = read(MANIFEST_PATH), catalogBytes = read(CATALOG_PATH);
+    const hasNov29VerbatimRelease = revision
+      ? git(['ls-tree','--name-only',revision,'--',NOV29_VERBATIM_RELEASE_PATH]).toString('utf8').trim() === NOV29_VERBATIM_RELEASE_PATH
+      : fs.existsSync(path.join(root, NOV29_VERBATIM_RELEASE_PATH));
+    if (hasNov29VerbatimRelease) {
+      const authorization = readNov29VerbatimReleaseAuthorization(read(NOV29_VERBATIM_RELEASE_PATH));
+      return validateNov29VerbatimRelease({authorization, files, baselineFiles:readTree(NOV29_VERBATIM_RELEASE_BASELINE), manifest:JSON.parse(manifestBytes), catalog:JSON.parse(catalogBytes), manifestBytes, catalogBytes,
+        baselineManifestBytes:git(['show', `${NOV29_VERBATIM_RELEASE_BASELINE}:${MANIFEST_PATH}`]), baselineCatalogBytes:git(['show', `${NOV29_VERBATIM_RELEASE_BASELINE}:${CATALOG_PATH}`]),
+        importSourceBytes:read(NOV29_VERBATIM_SOURCE_PATH), fidelityReviewBytes:read(NOV29_VERBATIM_REVIEW_PATH), remoteBase});
+    }
     const hasNov29QuestionRelease = revision
       ? git(['ls-tree','--name-only',revision,'--',NOV29_QUESTION_RELEASE_PATH]).toString('utf8').trim() === NOV29_QUESTION_RELEASE_PATH
       : fs.existsSync(path.join(root, NOV29_QUESTION_RELEASE_PATH));
@@ -401,6 +471,10 @@ function main(args) {
   }
   const result = checkPublication(options);
   if (!result.ok) {console.error(result.errors.join('\n'));return 1;}
+  if (result.mode === 'authorized-verbatim-correction-2026-11-29') {
+    console.log('Exact NotebookLM wording correction authorized for the first page. Copy fidelity checked; no academic approval or current-exam confirmation is granted.');
+    return 0;
+  }
   if (result.mode === 'authorized-first-question-review-2026-11-29') {
     console.log('Exact first-question snapshot authorized for online review on 29-Nov. Historical sample sources checked; current exam alignment remains unconfirmed and review statuses are unchanged.');
     return 0;
@@ -408,5 +482,5 @@ function main(args) {
   console.log(result.mode === 'authorized-site-release-2026-11-17' ? 'Exact multi-course setup snapshot authorized by the user on 17-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-site-release-2026-11-06' ? 'Exact current-site snapshot authorized by the user on 6-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-site-release-2026-11-04' ? 'Exact current-site snapshot authorized by the user on 4-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-sidebar-release' ? 'Exact sidebar UI snapshot authorized by the user on 4-Nov. Existing content and review statuses are unchanged.' : result.mode === 'authorized-site-release' ? 'Exact current-site snapshot authorized by the user on 26-Oct. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-online-review' ? 'Exact online-review snapshot authorized by the user. Six content files reviewed; legacy course approval is NOT granted.' : 'Full course-source publication check passed.');
   return 0;
 }
-module.exports = {validateNov29QuestionRelease, readNov29QuestionReleaseAuthorization, NOV29_QUESTION_RELEASE_PATH, NOV29_QUESTION_RELEASE_BASELINE, NOV29_QUESTION_RELEASE_PATHS, NOV29_QUESTION_CONTENT_PATH, NOV29_QUESTION_SOURCE_REVIEW_PATH, validateNov17SiteRelease, readNov17SiteReleaseAuthorization, NOV17_SITE_RELEASE_PATH, NOV17_SITE_RELEASE_BASELINE, validateNov6SiteRelease, readNov6SiteReleaseAuthorization, NOV6_SITE_RELEASE_PATH, NOV6_SITE_RELEASE_BASELINE, validateNov4SiteRelease, readNov4SiteReleaseAuthorization, NOV4_SITE_RELEASE_PATH, NOV4_SITE_RELEASE_BASELINE, validateSidebarRelease, readSidebarReleaseAuthorization, SIDEBAR_RELEASE_PATH, SIDEBAR_RELEASE_BASELINE, SIDEBAR_RELEASE_PATHS, validateAuthorization, validateSiteRelease, readSiteReleaseAuthorization, checkPublication, publicationContentHash:hash, AUTH_PATH, APPROVED, INTEGRATION, BASELINE, REQUEST, SITE_RELEASE_PATH, SITE_RELEASE_BASELINE};
+module.exports = {validateNov29VerbatimRelease, readNov29VerbatimReleaseAuthorization, NOV29_VERBATIM_RELEASE_PATH, NOV29_VERBATIM_RELEASE_BASELINE, NOV29_VERBATIM_RELEASE_PATHS, NOV29_VERBATIM_SOURCE_PATH, NOV29_VERBATIM_REVIEW_PATH, NOV29_VERBATIM_ATTACHMENT_HASH, validateNov29QuestionRelease, readNov29QuestionReleaseAuthorization, NOV29_QUESTION_RELEASE_PATH, NOV29_QUESTION_RELEASE_BASELINE, NOV29_QUESTION_RELEASE_PATHS, NOV29_QUESTION_CONTENT_PATH, NOV29_QUESTION_SOURCE_REVIEW_PATH, validateNov17SiteRelease, readNov17SiteReleaseAuthorization, NOV17_SITE_RELEASE_PATH, NOV17_SITE_RELEASE_BASELINE, validateNov6SiteRelease, readNov6SiteReleaseAuthorization, NOV6_SITE_RELEASE_PATH, NOV6_SITE_RELEASE_BASELINE, validateNov4SiteRelease, readNov4SiteReleaseAuthorization, NOV4_SITE_RELEASE_PATH, NOV4_SITE_RELEASE_BASELINE, validateSidebarRelease, readSidebarReleaseAuthorization, SIDEBAR_RELEASE_PATH, SIDEBAR_RELEASE_BASELINE, SIDEBAR_RELEASE_PATHS, validateAuthorization, validateSiteRelease, readSiteReleaseAuthorization, checkPublication, publicationContentHash:hash, AUTH_PATH, APPROVED, INTEGRATION, BASELINE, REQUEST, SITE_RELEASE_PATH, SITE_RELEASE_BASELINE};
 if (require.main === module) {try {process.exitCode=main(process.argv.slice(2));} catch(error) {console.error(error.message);process.exitCode=1;}}

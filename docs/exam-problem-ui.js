@@ -1,7 +1,7 @@
 /* One reading route per problem; learning marks share the dashboard's store. */
 'use strict';
 window.StudyExamProblems=(()=>{
-  const version='20261129-question-template1', cache=new Map(), pending=new Map(), errors=new Map(), pendingReports=new Map();
+  const version='20261129-notebooklm-original1', cache=new Map(), pending=new Map(), errors=new Map(), pendingReports=new Map();
   let manifest;
   const activeCourse=window.StudyCourses?.current();
   const setupCourse=Boolean(activeCourse&&!activeCourse.planner);
@@ -43,21 +43,21 @@ window.StudyExamProblems=(()=>{
     const key=id(),entry=cache.get(key);
     if(!entry){if(!pending.has(key)&&!errors.has(key))load(key);return `<div class="exam-problem"><a class="problem-back" href="#exam-map">→ חזרה למפת השאלות</a><h1>דף לימוד</h1><div class="panel" role="status"><p>${h(errors.get(key)||'טוענים את השאלה והכלים לפתרון…')}</p>${errors.has(key)?'<button class="button" data-problem-retry>ניסיון נוסף</button>':''}</div></div>`;}
     const {meta,family,html}=entry,learned=pendingReports.has(key)?pendingReports.get(key):StudyExamDashboardEngine.getLearned(state,key);
-    const sample=meta.pageStatus==='sample';
+    const sample=meta.pageStatus==='sample',verbatim=meta.contentMode==='verbatim';
     const position=manifest.pages.findIndex(p=>p.id===key), next=manifest.pages[position+1];
-    return `<article class="exam-problem${sample?' problem-template':''}" data-problem-id="${h(key)}" aria-labelledby="problem-title">
+    return `<article class="exam-problem${sample?' problem-template':''}${verbatim?' problem-verbatim':''}" data-problem-id="${h(key)}" aria-labelledby="problem-title">
       <a class="problem-back" href="#exam-map">→ חזרה למפת השאלות</a>
       <header class="problem-heading"><div class="problem-kicker">${setupCourse?`<span>${h(activeCourse.title)}</span><span>שאלה ${h(family.legacyId)}</span><span>דף לדוגמה</span>`:`<span>משפחה ${family.rank} בדירוג</span><span>${StudyMath.text(family.themeLabel)}</span><span><bdi>${family.score}/100</bdi> נקודות עדיפות</span>`}</div>
-        <h1 id="problem-title" tabindex="-1">${StudyMath.text(meta.title||family.title)}</h1><p class="problem-lead">${StudyMath.text(meta.lead)}</p>
+        <h1 id="problem-title" tabindex="-1">${StudyMath.text(meta.title||family.title)}</h1>${meta.lead?`<p class="problem-lead">${StudyMath.text(meta.lead)}</p>`:''}
         <div class="problem-session">${meta.minutes?`<span>כ־<bdi>${h(meta.minutes)}</bdi> דקות, כולל ניסיון פתרון</span>`:''}<span>רמזים ופתרונות לפי הצורך</span></div>
         ${meta.notice?`<aside class="problem-preview-notice"><strong>${sample?'דף לדוגמה לבדיקת המבנה':'על הדף הזה'}</strong><p>${h(meta.notice)}</p></aside>`:''}
         <a class="button primary" href="#exam-problem/${h(key)}" data-problem-jump="problem-${h(meta.startSection||'basic')}">${sample?'לתחילת הדוגמה':'לתחילת התרגול'} <span aria-hidden="true">↓</span></a>
-        <p class="problem-instruction">${h(meta.instruction||'כדאי לעבוד עם דף ועט. נסו תחילה את התרגיל הבסיסי; אם חסר כלי, חזרו להסבר שבהמשך העמוד. הרמזים והפתרונות נפתחים רק לפי בחירתכם.')}</p>
+        ${verbatim?'':`<p class="problem-instruction">${h(meta.instruction||'כדאי לעבוד עם דף ועט. נסו תחילה את התרגיל הבסיסי; אם חסר כלי, חזרו להסבר שבהמשך העמוד. הרמזים והפתרונות נפתחים רק לפי בחירתכם.')}</p>`}
         ${hasGlossary?StudyReference.help():''}
       </header>
       <nav class="problem-nav" aria-label="בתוך דף הלימוד">${(meta.sections||[['basic','תרגיל בסיסי'],['tools','כלים והגדרות'],['exam','שאלת בחינה'],['check','בדיקת הבנה'],['sources','מקורות']]).map(([section,label])=>`<button type="button" data-problem-jump="problem-${h(section)}">${h(label)}</button>`).join('')}</nav>
       <div class="problem-body">${html}</div>
-      <footer class="problem-finish">${sample?'<div><h2>סוף דף הדוגמה</h2><p>הדוגמה כוללת הסבר, שאלת הכנה, פתרון מלא ובדיקת הבנה. אפשר לבדוק את סדר הלימוד ואת פתיחת הרמזים והתשובות. התאמת התוכן למיקוד הבחינה הנוכחית עדיין ממתינה לאישור.</p></div>':`<div><h2>סיימתם את התרגול?</h2><p>סמנו ״למדתי״ לאחר שעברתם על שני התרגילים והבנתם את דרך הפתרון. הסימון מתעד למידה; פתרון חוזר ללא עזרה הוא בדיקה נפרדת.</p><label class="problem-learned"><input id="problem-learned" type="checkbox" data-problem-learned="${h(key)}" ${learned?'checked':''} ${pendingReports.has(key)?'disabled':''}><span>למדתי את משפחת השאלות הזאת</span></label><p id="problem-save-note" class="problem-save-note" role="status">${pendingReports.has(key)?'שומרים את סימון הלמידה…':learned?'מסומן כנלמד במפת השאלות.':'הסימון יישמר במפת השאלות ובגיבוי ההתקדמות.'}</p></div>`}
+      <footer class="problem-finish">${sample?(verbatim?'':'<div><h2>סוף דף הדוגמה</h2><p>הדוגמה כוללת הסבר, שאלת הכנה, פתרון מלא ובדיקת הבנה. אפשר לבדוק את סדר הלימוד ואת פתיחת הרמזים והתשובות. התאמת התוכן למיקוד הבחינה הנוכחית עדיין ממתינה לאישור.</p></div>'):`<div><h2>סיימתם את התרגול?</h2><p>סמנו ״למדתי״ לאחר שעברתם על שני התרגילים והבנתם את דרך הפתרון. הסימון מתעד למידה; פתרון חוזר ללא עזרה הוא בדיקה נפרדת.</p><label class="problem-learned"><input id="problem-learned" type="checkbox" data-problem-learned="${h(key)}" ${learned?'checked':''} ${pendingReports.has(key)?'disabled':''}><span>למדתי את משפחת השאלות הזאת</span></label><p id="problem-save-note" class="problem-save-note" role="status">${pendingReports.has(key)?'שומרים את סימון הלמידה…':learned?'מסומן כנלמד במפת השאלות.':'הסימון יישמר במפת השאלות ובגיבוי ההתקדמות.'}</p></div>`}
         <div class="problem-bottom-links"><a class="button" href="#exam-map">חזרה למפה</a>${next?`<a href="#exam-problem/${h(next.id)}">${setupCourse?'לשאלה הבאה':'למשפחה הבאה בדירוג'} ←</a>`:'<span>דפי לימוד נוספים יתווספו בהמשך.</span>'}</div>
       </footer></article>`;
   }
