@@ -14,6 +14,7 @@ test('preview serves JavaScript modules, PDF.js binary data, and fonts with expl
   assert.equal(mimeType('font.woff'), 'font/woff');
   assert.equal(mimeType('font.ttf'), 'font/ttf');
   assert.equal(mimeType('index.html'), 'text/html; charset=utf-8');
+  assert.equal(mimeType('notebooklm-legacy-1.txt'), 'text/plain; charset=utf-8');
   assert.equal(mimeType('unknown.bin'), 'application/octet-stream');
   assert.equal(mimeType('image.JPG'), 'image/jpeg');
 });

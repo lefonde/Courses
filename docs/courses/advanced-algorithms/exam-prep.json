@@ -52,7 +52,8 @@
       "title": "Prove the logarithmic upper bound on degree in Fibonacci Heap (D(n) = O(log n))",
       "topic": "ds",
       "contentStatus": "needs-review",
-      "lessonUrl": null,
+      "pageStatus": "sample",
+      "lessonUrl": "#exam-problem/legacy-1",
       "referenceCount": 5
     },
     {

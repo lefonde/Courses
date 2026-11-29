@@ -248,6 +248,27 @@
       "sourceType": "guide",
       "document": "Course Guide.pdf",
       "sha256": "62b07353fe0124604a603ce4bf85ceaed892e1528dc78d6225c9a37352370ba6"
+    },
+    {
+      "id": "aa-source-ae95714b2f8998cf",
+      "sourceType": "guide",
+      "document": "Course Guide - Unit 1 - Data Structures.pdf",
+      "sha256": "ae95714b2f8998cfea03b1b2fe72109126a727985a293cd75d403122752e81a3",
+      "courseId": "advanced-algorithms"
+    },
+    {
+      "id": "aa-source-545ea771d547a735",
+      "sourceType": "lecture",
+      "document": "הרצאה 2- נושאים מתקדמים באלגו 12112025_260110_222707.pdf",
+      "sha256": "545ea771d547a735eb506e76e4bd4625497f0c3637f8094702472007605a524b",
+      "courseId": "advanced-algorithms"
+    },
+    {
+      "id": "aa-source-28e50179f6d9b1c0",
+      "sourceType": "official-homework",
+      "document": "booklet.pdf",
+      "sha256": "28e50179f6d9b1c0cd95d54a44af05a51af953a4fd498bbfc0472e614597d322",
+      "courseId": "advanced-algorithms"
     }
   ]
 }

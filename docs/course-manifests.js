@@ -25,7 +25,8 @@
         predictions: './data/predictions.json',
         previousSchedule: './data/history/september-2026-schedule.json',
         examDashboard: './data/exam-dashboard.json',
-        examProblemPages: './data/exam-problem-pages.json'
+        examProblemPages: './data/exam-problem-pages.json',
+        examProblemBase: './exam-problems/'
       },
       glossaryFiles: [
         './data/reference-sat.json',
@@ -56,7 +57,7 @@
       storageKey: 'erdos:advanced-algorithms:exam-prep:progress:v1',
       sourceDatabase: 'study-erdos-advanced-algorithms-exam-prep-sources-v1',
       planner: false,
-      features: ['exam-map', 'library', 'readiness'],
+      features: ['exam-map', 'exam-problem', 'library', 'readiness'],
       data: {
         curriculum: './courses/advanced-algorithms/curriculum.json',
         schedule: null,
@@ -64,7 +65,8 @@
         predictions: null,
         previousSchedule: null,
         examDashboard: './courses/advanced-algorithms/exam-prep.json',
-        examProblemPages: null
+        examProblemPages: './courses/advanced-algorithms/exam-problem-pages.json',
+        examProblemBase: './courses/advanced-algorithms/exam-problems/'
       },
       glossaryFiles: [],
       examSummary: null

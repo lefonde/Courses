@@ -1,0 +1,17 @@
+{
+  "id": "REPLACE-WITH-EXISTING-QUESTION-ID",
+  "title": "כותרת השאלה",
+  "lead": "מה נלמד ומה נוכל לפתור בעקבות הדף",
+  "instruction": "אפשר לעבוד עם דף ועט. הרמזים והפתרונות נפתחים לבחירתכם.",
+  "pageStatus": "sample",
+  "notice": "דף לדוגמה לבדיקת המבנה. אינו אישור להתאמה למיקוד הבחינה.",
+  "viewVersion": "template-1",
+  "startSection": "tools",
+  "sections": [
+    ["tools", "הסבר וכלים"],
+    ["basic", "שאלת הכנה"],
+    ["exam", "השאלה המלאה"],
+    ["check", "בדיקת הבנה"],
+    ["sources", "מקורות"]
+  ]
+}

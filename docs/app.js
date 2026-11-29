@@ -90,6 +90,9 @@ function render(){
   renderTheme();
   rememberCourseLocation();
   if(!courseHasPlanner()){
+    if(page==='exam-problem'&&courseSupports(page)){
+      main.innerHTML=StudyExamProblems.reader();StudyExamProblems.afterRender();return;
+    }
     main.innerHTML=courseSupports(page)?StudyCourseSetup.render(page):`<div class="panel"><h1>העמוד אינו זמין בקורס הזה</h1><p>אפשר להמשיך ברשימת ההכנה לבחינה.</p><a class="button primary" href="#exam-map">להכנה לבחינה</a></div>`;
     StudyCourseSetup.afterRender(page);return;
   }

@@ -32,6 +32,21 @@ const NOV6_SITE_RELEASE_BASELINE = '79645ef0ebd226d8f8f88daa9366ac25c8aaa512';
 const NOV17_SITE_RELEASE_PATH = 'course-content/site-release-2026-11-17.json';
 const NOV17_SITE_RELEASE_HASH = '624dd082509489a4c7f766eb3f8e66d330d08c6bdaf60baae86f10c96ab02170';
 const NOV17_SITE_RELEASE_BASELINE = '6b44238d15769129fbb67bb8449a1aa416409115';
+// The 29-Nov request permits only the first Advanced Algorithms review page
+// and its exact integration delta; historical source review is not exam approval.
+const NOV29_QUESTION_RELEASE_PATH = 'course-content/first-question-release-2026-11-29.json';
+const NOV29_QUESTION_RELEASE_HASH = '05b2588ee95ff3ff845c879b56eb38865d85627eaba93d6de9e1b45db40b5e56';
+const NOV29_QUESTION_RELEASE_BASELINE = '56cb606b8294e69621cbd7c1079e1714ae8fa04a';
+const NOV29_QUESTION_SOURCE_REVIEW_PATH = 'course-content/advanced-legacy-1-notebooklm-independent-review.md';
+const NOV29_QUESTION_CONTENT_PATH = 'docs/courses/advanced-algorithms/exam-problems/legacy-1.html';
+const NOV29_QUESTION_RELEASE_PATHS = [
+  'docs/app.js', 'docs/course-manifests.js', 'docs/course-setup-ui.js',
+  'docs/courses/advanced-algorithms/exam-prep.json',
+  'docs/courses/advanced-algorithms/exam-problem-pages.json',
+  NOV29_QUESTION_CONTENT_PATH,
+  'docs/courses/advanced-algorithms/notebooklm-legacy-1.txt',
+  'docs/exam-problem-ui.js', 'docs/exam-problem.css', 'docs/index.html'
+];
 const MANIFEST_PATH = 'course-content/review-status.json';
 const CATALOG_PATH = 'course-content/source-catalog.json';
 const APPROVED = [
@@ -121,6 +136,61 @@ function readNov6SiteReleaseAuthorization(bytes) {
 function readNov17SiteReleaseAuthorization(bytes) {
   if (hash(NOV17_SITE_RELEASE_PATH, bytes) !== NOV17_SITE_RELEASE_HASH) throw new Error('The 17-Nov site authorization differs from the exact user-requested snapshot; do not refresh it for later edits');
   return JSON.parse(bytes);
+}
+
+function readNov29QuestionReleaseAuthorization(bytes) {
+  if (hash(NOV29_QUESTION_RELEASE_PATH, bytes) !== NOV29_QUESTION_RELEASE_HASH) throw new Error('The 29-Nov first-question authorization differs from the exact user-requested snapshot; do not refresh it for later edits');
+  return JSON.parse(bytes);
+}
+
+function validateNov29QuestionRelease({authorization:a, files, baselineFiles, manifest, catalog, manifestBytes, catalogBytes, baselineManifestBytes, sourceReviewBytes, remoteBase}) {
+  const errors = [], fail = message => errors.push(message);
+  const text = value => typeof value === 'string' && value.trim().length > 0;
+  const identity = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!a || a.schemaVersion !== 1 || a.kind !== 'user-requested-first-question-review' || a.policyVersion !== POLICY_VERSION) return {ok:false, errors:['Missing or unsupported first-question review authorization']};
+  if (a.requestQuote !== 'Publish the updated first-question page to the site so I can review it online.' || a.requestDate !== '2026-11-29' || !text(a.scope)) fail('Authorization must record the specific 29-Nov first-question request and scope');
+  if (a.baselineCommit !== NOV29_QUESTION_RELEASE_BASELINE) fail('First-question release must use the previously published baseline');
+  if (remoteBase !== undefined && remoteBase !== NOV29_QUESTION_RELEASE_BASELINE) fail('The publishing branch has moved since the authorized baseline; do not overwrite it');
+  if (a.contentReviewScope !== 'historical-first-question' || a.currentExamAlignment !== 'unconfirmed') fail('Historical source review must remain separate from unconfirmed current exam alignment');
+  const review = a.technicalReview;
+  if (!review || !text(review.author) || !text(review.reviewer) || !text(review.note) || identity(review.author) === identity(review.reviewer)) fail('First-question integration requires its independent technical review');
+  const source = a.sourceReview;
+  if (!source || source.record !== NOV29_QUESTION_SOURCE_REVIEW_PATH || source.contentPath !== NOV29_QUESTION_CONTENT_PATH || !sourceReviewBytes || source.sha256 !== hash(NOV29_QUESTION_SOURCE_REVIEW_PATH, sourceReviewBytes) || !files.has(NOV29_QUESTION_CONTENT_PATH) || source.contentSha256 !== hash(NOV29_QUESTION_CONTENT_PATH, files.get(NOV29_QUESTION_CONTENT_PATH))) fail('Source-review evidence must bind the exact first-question content and review record');
+  if (a.reviewManifestHash !== hash(MANIFEST_PATH, manifestBytes) || a.sourceCatalogHash !== hash(CATALOG_PATH, catalogBytes)) fail('Review records or source catalog changed after authorization');
+  const authorized = new Map();
+  if (!Array.isArray(a.files)) fail('Published snapshot requires a files array');
+  for (const row of Array.isArray(a.files) ? a.files : []) {
+    if (!row || !safePath(row.path) || !/^[a-f0-9]{64}$/.test(row.sha256 || '') || authorized.has(row.path)) {fail('Invalid or duplicate snapshot entry'); continue;}
+    authorized.set(row.path, row.sha256);
+  }
+  if (!sameSet([...authorized.keys()], [...files.keys()])) fail('Published file inventory differs from the authorized snapshot');
+  const changed = [];
+  for (const [name, bytes] of files) {
+    if (!safePath(name)) fail('Invalid published path');
+    const current = hash(name, bytes);
+    if (current !== authorized.get(name)) fail(`${name}: differs from the authorized snapshot`);
+    if (!baselineFiles.has(name) || current !== hash(name, baselineFiles.get(name))) changed.push(name);
+  }
+  if (!sameSet(a.changedPaths, NOV29_QUESTION_RELEASE_PATHS) || !sameSet(changed, NOV29_QUESTION_RELEASE_PATHS)) fail('Changed files must be exactly the ten authorized first-question files');
+  if (!sameSet(a.deletedPaths, []) || [...baselineFiles.keys()].some(name => !files.has(name))) fail('This release does not authorize deleting published files');
+  // The new review release cannot promote pending content, weaken an existing
+  // approval, or rewrite the review evidence for unrelated unchanged files.
+  try {
+    const baselineManifest = JSON.parse(baselineManifestBytes);
+    if (!Array.isArray(baselineManifest.files) || !Array.isArray(manifest.files)) throw new Error('Missing review rows');
+    const previous = new Map(baselineManifest.files.map(row => [row.path, row]));
+    for (const old of baselineManifest.files) {
+      const current = manifest.files.find(row => row.path === old.path);
+      if (!current || current.status !== old.status) fail(`${old.path}: baseline review status must be preserved`);
+      if ((old.status === 'approved' || !NOV29_QUESTION_RELEASE_PATHS.includes(old.path)) && !isDeepStrictEqual(old, current)) fail(`${old.path}: existing approval or unrelated review evidence changed`);
+    }
+    for (const current of manifest.files) {
+      if (!previous.has(current.path) && current.status !== 'needs-review') fail(`${current.path}: new sample files must remain needs-review`);
+    }
+  } catch {fail('First-question release requires valid baseline review records');}
+  const full = validateManifest(manifest, new Map([...files].filter(([name]) => !name.startsWith('docs/vendor/'))), catalog);
+  errors.push(...full.errors.filter(error => !/: status (needs-review|blocked) prevents publication$/.test(error)));
+  return {ok:errors.length === 0, errors, mode:'authorized-first-question-review-2026-11-29', contentReviewScope:'historical-first-question', currentExamAlignment:'unconfirmed', legacyApprovalGranted:false};
 }
 
 function validateSiteRelease(input) {
@@ -272,6 +342,14 @@ function checkPublication({root = path.resolve(__dirname, '..'), revision, remot
       walk('docs');
     }
     const manifestBytes = read(MANIFEST_PATH), catalogBytes = read(CATALOG_PATH);
+    const hasNov29QuestionRelease = revision
+      ? git(['ls-tree','--name-only',revision,'--',NOV29_QUESTION_RELEASE_PATH]).toString('utf8').trim() === NOV29_QUESTION_RELEASE_PATH
+      : fs.existsSync(path.join(root, NOV29_QUESTION_RELEASE_PATH));
+    if (hasNov29QuestionRelease) {
+      const authorization = readNov29QuestionReleaseAuthorization(read(NOV29_QUESTION_RELEASE_PATH));
+      return validateNov29QuestionRelease({authorization, files, baselineFiles:readTree(NOV29_QUESTION_RELEASE_BASELINE), manifest:JSON.parse(manifestBytes), catalog:JSON.parse(catalogBytes), manifestBytes, catalogBytes,
+        baselineManifestBytes:git(['show', `${NOV29_QUESTION_RELEASE_BASELINE}:${MANIFEST_PATH}`]), sourceReviewBytes:read(NOV29_QUESTION_SOURCE_REVIEW_PATH), remoteBase});
+    }
     const hasNov17SiteRelease = revision
       ? git(['ls-tree','--name-only',revision,'--',NOV17_SITE_RELEASE_PATH]).toString('utf8').trim() === NOV17_SITE_RELEASE_PATH
       : fs.existsSync(path.join(root, NOV17_SITE_RELEASE_PATH));
@@ -323,8 +401,12 @@ function main(args) {
   }
   const result = checkPublication(options);
   if (!result.ok) {console.error(result.errors.join('\n'));return 1;}
+  if (result.mode === 'authorized-first-question-review-2026-11-29') {
+    console.log('Exact first-question snapshot authorized for online review on 29-Nov. Historical sample sources checked; current exam alignment remains unconfirmed and review statuses are unchanged.');
+    return 0;
+  }
   console.log(result.mode === 'authorized-site-release-2026-11-17' ? 'Exact multi-course setup snapshot authorized by the user on 17-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-site-release-2026-11-06' ? 'Exact current-site snapshot authorized by the user on 6-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-site-release-2026-11-04' ? 'Exact current-site snapshot authorized by the user on 4-Nov. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-sidebar-release' ? 'Exact sidebar UI snapshot authorized by the user on 4-Nov. Existing content and review statuses are unchanged.' : result.mode === 'authorized-site-release' ? 'Exact current-site snapshot authorized by the user on 26-Oct. Technical release only; no new course-content approval is granted.' : result.mode === 'authorized-online-review' ? 'Exact online-review snapshot authorized by the user. Six content files reviewed; legacy course approval is NOT granted.' : 'Full course-source publication check passed.');
   return 0;
 }
-module.exports = {validateNov17SiteRelease, readNov17SiteReleaseAuthorization, NOV17_SITE_RELEASE_PATH, NOV17_SITE_RELEASE_BASELINE, validateNov6SiteRelease, readNov6SiteReleaseAuthorization, NOV6_SITE_RELEASE_PATH, NOV6_SITE_RELEASE_BASELINE, validateNov4SiteRelease, readNov4SiteReleaseAuthorization, NOV4_SITE_RELEASE_PATH, NOV4_SITE_RELEASE_BASELINE, validateSidebarRelease, readSidebarReleaseAuthorization, SIDEBAR_RELEASE_PATH, SIDEBAR_RELEASE_BASELINE, SIDEBAR_RELEASE_PATHS, validateAuthorization, validateSiteRelease, readSiteReleaseAuthorization, checkPublication, publicationContentHash:hash, AUTH_PATH, APPROVED, INTEGRATION, BASELINE, REQUEST, SITE_RELEASE_PATH, SITE_RELEASE_BASELINE};
+module.exports = {validateNov29QuestionRelease, readNov29QuestionReleaseAuthorization, NOV29_QUESTION_RELEASE_PATH, NOV29_QUESTION_RELEASE_BASELINE, NOV29_QUESTION_RELEASE_PATHS, NOV29_QUESTION_CONTENT_PATH, NOV29_QUESTION_SOURCE_REVIEW_PATH, validateNov17SiteRelease, readNov17SiteReleaseAuthorization, NOV17_SITE_RELEASE_PATH, NOV17_SITE_RELEASE_BASELINE, validateNov6SiteRelease, readNov6SiteReleaseAuthorization, NOV6_SITE_RELEASE_PATH, NOV6_SITE_RELEASE_BASELINE, validateNov4SiteRelease, readNov4SiteReleaseAuthorization, NOV4_SITE_RELEASE_PATH, NOV4_SITE_RELEASE_BASELINE, validateSidebarRelease, readSidebarReleaseAuthorization, SIDEBAR_RELEASE_PATH, SIDEBAR_RELEASE_BASELINE, SIDEBAR_RELEASE_PATHS, validateAuthorization, validateSiteRelease, readSiteReleaseAuthorization, checkPublication, publicationContentHash:hash, AUTH_PATH, APPROVED, INTEGRATION, BASELINE, REQUEST, SITE_RELEASE_PATH, SITE_RELEASE_BASELINE};
 if (require.main === module) {try {process.exitCode=main(process.argv.slice(2));} catch(error) {console.error(error.message);process.exitCode=1;}}

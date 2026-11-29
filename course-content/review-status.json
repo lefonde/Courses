@@ -11,9 +11,9 @@
     },
     {
       "path": "docs/app.js",
-      "sha256": "6c048982b0486e399fcf9392c0e1b0e679962aaab9659f8ee621eb78aeade576",
+      "sha256": "cc2e2c2bb414a856ae19e66e4509c8c87c47ece63b93aac743a9fba69a79246c",
       "status": "needs-review",
-      "reason": "No review under course-only policy 2026-10-24.1 has been completed. Do not infer approval from older tests or reviews. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged."
+      "reason": "No review under course-only policy 2026-10-24.1 has been completed. Do not infer approval from older tests or reviews. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/assets/brand/DARK_MODE_STUDIES.md",
@@ -4999,15 +4999,15 @@
     },
     {
       "path": "docs/exam-problem-ui.js",
-      "sha256": "82583eba9aa97f6b70253eb59d05b30b0c2f5db5070b559755dae173b763e5e0",
+      "sha256": "844c2fd4094ef296d223599b7d9f000d4a2a43b3f907747af3e57eaa5a0be6c1",
       "status": "needs-review",
-      "reason": "Local faithful technical integration of user-supplied Gemini kwise-support-lower-bound lesson and three definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/kwise-gemini-import. This is not academic approval or publication authorization. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged."
+      "reason": "Local faithful technical integration of user-supplied Gemini kwise-support-lower-bound lesson and three definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/kwise-gemini-import. This is not academic approval or publication authorization. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/exam-problem.css",
-      "sha256": "00e782b145061dd33533958a8c3055ac44aaa8e1d1f27b3739bb145b4f37f0a2",
+      "sha256": "7ce3bc5dbe8684a793ae5529d62f0b4cd2db911feed3a247cdbfdd384fba777d",
       "status": "needs-review",
-      "reason": "Local faithful technical integration of user-supplied Gemini vandermonde-determinant lesson and four definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/vandermonde-gemini-import. This is not academic approval or publication authorization."
+      "reason": "Local faithful technical integration of user-supplied Gemini vandermonde-determinant lesson and four definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/vandermonde-gemini-import. This is not academic approval or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/exam-problems/directed-reset-walk.html",
@@ -5988,9 +5988,9 @@
     },
     {
       "path": "docs/index.html",
-      "sha256": "7e230dd625725c0790c0133e8e3c08980da3c4702c9d4bb4f622f7e0beeead32",
+      "sha256": "4b774b3b00773d6c4cfbce6d159f7b8c0841c923e2d690e18a0d98b306a7172a",
       "status": "needs-review",
-      "reason": "Local faithful technical integration of user-supplied Gemini kwise-support-lower-bound lesson and three definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/kwise-gemini-import. This is not academic approval or publication authorization. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged."
+      "reason": "Local faithful technical integration of user-supplied Gemini kwise-support-lower-bound lesson and three definitions. Supplied educational wording, TeX and citations retained; no source or mathematical review performed, as directed by the user. Technical copy review, glossary links, navigation and browser behavior checked. Evidence: work/kwise-gemini-import. This is not academic approval or publication authorization. 17 November 2026: Technical integration of shared course selection and isolated course setup, progress or sources. This focused release preserves the ten published Random Algorithms problem pages and excludes the unrelated local coin-long-runs import. No source, terminology or mathematical review was performed for this integration; needs-review status remains unchanged. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/learning-engine.js",
@@ -6354,15 +6354,15 @@
     },
     {
       "path": "docs/course-manifests.js",
-      "sha256": "9bf1d01a352c33bb721216d4c9e729c30ee613f434efe9c34e3df8af8676c507",
+      "sha256": "c86f8dd5e0f75a757bc0a9361470e0c417192bb5b51d03506475dfaa7d2a9a70",
       "status": "needs-review",
-      "reason": "Shared course setup metadata, existing Random Algorithms configuration and a provisional Advanced Algorithms exam-preparation namespace. This does not establish cohort identity, exam scope, academic approval or publication authorization."
+      "reason": "Shared course setup metadata, existing Random Algorithms configuration and a provisional Advanced Algorithms exam-preparation namespace. This does not establish cohort identity, exam scope, academic approval or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/course-setup-ui.js",
-      "sha256": "ae31be3e5bcdcb0b035ffbf1d577f6e4aa3c75fb764bff051ece3793341d47ac",
+      "sha256": "257a66097d81a3a39942c013606178fb72f4697c8c973e6d6d6bc28cf61b9713",
       "status": "needs-review",
-      "reason": "Local interface for the Advanced Algorithms archived research backlog, source setup and explicit learner reports. Technical integration only; archived labels and material still require course-source review. No academic approval or publication authorization."
+      "reason": "Local interface for the Advanced Algorithms archived research backlog, source setup and explicit learner reports. Technical integration only; archived labels and material still require course-source review. No academic approval or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     },
     {
       "path": "docs/courses.css",
@@ -6378,9 +6378,27 @@
     },
     {
       "path": "docs/courses/advanced-algorithms/exam-prep.json",
-      "sha256": "568032eaf69fc82de0b2409e81b1bd5f2cf9e2413071f8c7760b4be23d085e09",
+      "sha256": "947accddea22e7a69a2383ed24798e02948f73b8aa3b4383a06a7e63f93b8164",
       "status": "needs-review",
-      "reason": "Archived Advanced Algorithms candidate labels and research inventory imported for reconciliation. This is a needs-review backlog, not approved lessons, current exam predictions or a verified syllabus. No academic review or publication authorization."
+      "reason": "Archived Advanced Algorithms candidate labels and research inventory imported for reconciliation. This is a needs-review backlog, not approved lessons, current exam predictions or a verified syllabus. No academic review or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
+    },
+    {
+      "path": "docs/courses/advanced-algorithms/exam-problem-pages.json",
+      "sha256": "65a5dc97bd07ecb2de6c364a1d53be18c83f032f5672abc1910f5124a7a7c167",
+      "status": "needs-review",
+      "reason": "29 November 2026: First Advanced Algorithms question-page template and local sample. Technical checks are recorded in QUESTION_PAGE_TEMPLATE.md. Historical source fidelity and bounded sample derivations independently reviewed in course-content/advanced-legacy-1-independent-review.md; current exam scope remains unconfirmed. This is not academic approval or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
+    },
+    {
+      "path": "docs/courses/advanced-algorithms/exam-problems/legacy-1.html",
+      "sha256": "29db12cc2f68ba765edf63627bdef4d8b596a2a2fad31736c4ae8f3ff4e3a870",
+      "status": "needs-review",
+      "reason": "29 November 2026: First Advanced Algorithms question-page template and local sample. Technical checks are recorded in QUESTION_PAGE_TEMPLATE.md. Historical source fidelity and bounded sample derivations independently reviewed in course-content/advanced-legacy-1-independent-review.md; current exam scope remains unconfirmed. This is not academic approval or publication authorization. 29 November 2026 NotebookLM revision: expanded subtree-size induction and understanding check were independently checked against the original course PDFs; exact snapshot and findings: course-content/advanced-legacy-1-notebooklm-independent-review.md. Technical checks: QUESTION_PAGE_TEMPLATE.md. Current exam focus remains unconfirmed; needs-review and publication restrictions remain unchanged. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
+    },
+    {
+      "path": "docs/courses/advanced-algorithms/notebooklm-legacy-1.txt",
+      "sha256": "aa31a33beb4ca9d95cea1fc58c41255b8e34007e4bc72b7b38fee7032387ed50",
+      "status": "needs-review",
+      "reason": "29 November 2026: First Advanced Algorithms question-page template and local sample. Technical checks are recorded in QUESTION_PAGE_TEMPLATE.md. Historical source fidelity and bounded sample derivations independently reviewed in course-content/advanced-legacy-1-independent-review.md; current exam scope remains unconfirmed. This is not academic approval or publication authorization. 29 November 2026: First Advanced Algorithms question is published as a sample for online review at the user’s explicit request. Historical source review: course-content/advanced-legacy-1-notebooklm-independent-review.md; integration review: FIRST_QUESTION_RELEASE_REVIEW.md. Current exam alignment remains unconfirmed. This release grants no academic approval."
     }
   ]
 }

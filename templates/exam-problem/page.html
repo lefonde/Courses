@@ -1,0 +1,59 @@
+<!-- Reusable authored fragment. Replace every {{placeholder}} before registration.
+     This is NOT executable NotebookLM input. Review and integrate its text first.
+     Keep section and disclosure IDs stable after students start using a page. -->
+<section id="problem-tools" class="problem-section">
+  <p class="problem-section-label">01 · להבין את השאלה</p>
+  <h2>{{כותרת ההסבר}}</h2>
+  <p>{{מה נתון, מה צריך להראות, ואיך ההסבר מכין לשאלה}}</p>
+  <h3>{{כלי או הגדרה מתוך הקורס}}</h3>
+  <p>{{הסבר במינוח המקור, פירוש הסימונים, התנאים והפניה מדויקת}}</p>
+</section>
+
+<section id="problem-basic" class="problem-section">
+  <p class="problem-section-label">02 · שאלת הכנה</p>
+  <h2>{{כותרת שאלת ההכנה}}</h2>
+  <p class="problem-meta">{{מקור התרגיל · מה עובד ומה נשמר}}</p>
+  <div class="problem-question"><p>{{נוסח מלא של התרגיל, ההנחות ומה צריך להגיש}}</p></div>
+  <p>נסו לפתור על דף לפני פתיחת הרמז או הפתרון.</p>
+  <details id="prep-hint-1" class="problem-hint">
+    <summary>רמז לשאלת ההכנה</summary>
+    <p>{{הכוונה ראשונה שאינה מוסרת את כל הפתרון}}</p>
+  </details>
+  <details id="prep-solution" class="problem-solution">
+    <summary>הפתרון המלא לשאלת ההכנה</summary>
+    <h3>{{שלב ראשון}}</h3><p>{{החישוב או ההסקה והסיבה להם}}</p>
+    <h3>{{שלב שני}}</h3><p>{{המשך מנומק מתוך כלי הקורס}}</p>
+    <div class="problem-answer-summary"><strong>התשובה</strong><p>{{התוצאה ומה לומדים ממנה לקראת השאלה המלאה}}</p></div>
+  </details>
+</section>
+
+<section id="problem-exam" class="problem-section">
+  <p class="problem-section-label">03 · השאלה המלאה</p>
+  <h2>{{כותרת השאלה}}</h2>
+  <p class="problem-meta">{{סוג: שאלה מקורית / פרפרזה / עיבוד · מקור ועמוד}}</p>
+  <div class="problem-question"><p>{{נוסח השאלה עם כל ההנחות והסעיפים}}</p></div>
+  <p>כתבו ניסיון פתרון. אפשר לפתוח כל רמז בנפרד או לעבור ישר לפתרון המלא.</p>
+  <details id="exam-hint-1" class="problem-hint"><summary>רמז ראשון</summary><p>{{כיוון}}</p></details>
+  <details id="exam-hint-2" class="problem-hint"><summary>רמז שני</summary><p>{{הכוונה ממוקדת יותר}}</p></details>
+  <details id="exam-solution" class="problem-solution">
+    <summary>הפתרון המלא, צעד אחר צעד</summary>
+    <h3>{{שלב ראשון ומה הוא משיג}}</h3><p>{{נימוק מפורש וההנחה שבה השתמשנו}}</p>
+    <h3>{{שלב שני ומה הוא משיג}}</h3><p>{{נימוק מפורש והקשר לשלב הקודם}}</p>
+    <div class="problem-answer-summary"><strong>התשובה</strong><p>{{המסקנה המדויקת בגבולות השאלה}}</p></div>
+  </details>
+</section>
+
+<section id="problem-check" class="problem-section">
+  <p class="problem-section-label">04 · לבדוק שהבנו</p>
+  <h2>בדיקת הבנה</h2>
+  <p>{{שאלה קצרה על ההנחה או הצעד המכריע, מתוך אותם מקורות}}</p>
+  <details id="check-solution" class="problem-solution"><summary>התשובה וההסבר</summary><p>{{תשובה ונימוק}}</p></details>
+</section>
+
+<section id="problem-sources" class="problem-section">
+  <p class="problem-section-label">05 · מקורות</p>
+  <h2>המקורות לדף</h2>
+  <p>{{מעמד החומר וההתאמה לכיתה, ללא טענת אישור שלא התקבל}}</p>
+  <ul><li><button type="button" class="text-btn" data-problem-source="{{source-id}}" data-source-page="{{pdf-page}}">{{שם המסמך · עמוד PDF · עמוד מודפס / סעיף}}</button> — {{מה בדיוק נתמך כאן}}</li></ul>
+  <p class="problem-meta">המקורות נפתחים מהקבצים שקישרתם ב<a href="#library">חומרי הקורס</a>.</p>
+</section>

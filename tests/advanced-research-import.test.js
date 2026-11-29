@@ -94,7 +94,7 @@ test('private evidence cannot be written anywhere inside a Git checkout', t => {
   assert.doesNotThrow(() => assertPrivateDestination(path.join(folder, 'private', 'new')));
 });
 
-test('checked-in preparation assets contain only unreviewed metadata and neutral PDF identities', () => {
+test('checked-in preparation assets retain unreviewed status and neutral PDF identities beside the first sample link', () => {
   const directory = path.join(__dirname, '../docs/courses/advanced-algorithms');
   const prep = JSON.parse(fs.readFileSync(path.join(directory, 'exam-prep.json'), 'utf8'));
   const curriculum = JSON.parse(fs.readFileSync(path.join(directory, 'curriculum.json'), 'utf8'));
@@ -103,7 +103,11 @@ test('checked-in preparation assets contain only unreviewed metadata and neutral
   assert.equal(prep.scopeConfirmed, false);
   assert.equal(prep.items.length, prep.inventory.candidateCount);
   assert.equal(new Set(prep.items.map(item => item.id)).size, prep.items.length);
-  assert.ok(prep.items.every(item => item.id === `legacy-${item.legacyId}` && item.contentStatus === 'needs-review' && item.lessonUrl === null));
+  assert.ok(prep.items.every(item => item.id === `legacy-${item.legacyId}` && item.contentStatus === 'needs-review'));
+  const sampleItems=prep.items.filter(item=>item.lessonUrl!==null);
+  assert.deepEqual(sampleItems.map(item=>item.id),['legacy-1']);
+  assert.equal(sampleItems[0].pageStatus,'sample');
+  assert.equal(sampleItems[0].lessonUrl,'#exam-problem/legacy-1');
   assert.deepEqual(prep.items.flatMap(item => Object.keys(item)).filter(key => ['score', 'rationale', 'chat', 'images', 'studied'].includes(key)), []);
   assert.equal(Object.keys(curriculum.sources).length, prep.inventory.uniquePdfCount);
   assert.ok(Object.values(curriculum.sources).every(source => /^[a-f0-9]{64}$/.test(source.sha256) && /^aa-source-[a-f0-9]{16}\.pdf$/.test(source.path)));

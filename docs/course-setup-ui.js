@@ -19,9 +19,11 @@ window.StudyCourseSetup = (() => {
   }
   const engine = () => StudyExamDashboardEngine;
   const enabled = () => Boolean(course && !course.planner);
+  const isSample = item => item.pageStatus === 'sample' && item.lessonUrl === `#exam-problem/${item.id}`;
   const remember = () => {try {sessionStorage.setItem(viewKey,JSON.stringify(filters));} catch {}};
   async function load() {
     if (!enabled()) return;
+    if (data) return;
     const response = await fetch(course.data.examDashboard, {cache:'no-store'});
     if (!response.ok) throw new Error('רשימת ההכנה לבחינה לא נטענה. אפשר לנסות שוב.');
     const next = await response.json();
@@ -30,7 +32,9 @@ window.StudyCourseSetup = (() => {
     const ids = new Set();
     for (const item of next.items) {
       if (!Number.isSafeInteger(item.legacyId) || item.legacyId < 1 || item.id !== `legacy-${item.legacyId}` || ids.has(item.id) || typeof item.title !== 'string' ||
-          item.contentStatus !== 'needs-review' || item.lessonUrl !== null || !next.topics.some(topic=>topic.id===item.topic)) {
+          item.contentStatus !== 'needs-review' ||
+          !(isSample(item) || (item.lessonUrl === null && item.pageStatus === undefined)) ||
+          !next.topics.some(topic=>topic.id===item.topic)) {
         throw new Error('רשימת ההכנה אינה תקינה; לא נשמר שום שינוי בהתקדמות.');
       }
       ids.add(item.id);
@@ -41,14 +45,15 @@ window.StudyCourseSetup = (() => {
   }
   function summary() {
     const learned = rows.filter(item=>engine().getLearned(state,item.id)).length;
-    return `<div class="course-facts" aria-label="מצב ההכנה"><div><strong>${rows.length}</strong><span>רשומות מהאתר הקודם</span></div><div><strong>0</strong><span>דפי לימוד זמינים</span></div><div><strong>${learned}</strong><span>סימנת שלמדת</span></div></div>`;
+    const samples = rows.filter(isSample).length;
+    return `<div class="course-facts" aria-label="מצב ההכנה"><div><strong>${rows.length}</strong><span>רשומות מהאתר הקודם</span></div><div><strong>${samples}</strong><span>${samples?'דפי דוגמה זמינים':'דפי לימוד זמינים'}</span></div><div><strong>${learned}</strong><span>סימנת שלמדת</span></div></div>`;
   }
   function controls() {
     return `<form class="course-filters" role="search" aria-label="חיפוש ברשימת ההכנה"><label for="course-search"><span>חיפוש ברשימה</span><input id="course-search" type="search" maxlength="200" value="${h(filters.search)}" placeholder="שם הרשומה או הנושא" autocomplete="off"></label><label for="course-topic"><span>נושא</span><select id="course-topic"><option value="all">כל הנושאים</option>${data.topics.map(topic=>`<option value="${h(topic.id)}" ${filters.theme===topic.id?'selected':''}>${h(topic.label)}</option>`).join('')}</select></label><label for="course-study-status"><span>הסימונים שלי</span><select id="course-study-status">${[['all','הכול'],['learned','סימנתי שלמדתי'],['remaining','ללא סימון למידה']].map(([id,label])=>`<option value="${id}" ${filters.status===id?'selected':''}>${label}</option>`).join('')}</select></label></form>`;
   }
   function resultList() {
     const result = engine().filterPagination(rows,state,filters); filters.page=result.page;
-    return `<p class="course-result-count" role="status" aria-live="polite">${result.filteredCount?`${result.from}–${result.to} מתוך ${result.filteredCount} רשומות`:'לא נמצאו רשומות מתאימות'}</p><ol class="course-prep-list" start="${result.from||1}">${result.items.map(item=>`<li class="course-prep-item"><div><span class="course-item-topic" dir="auto">${h(item.themeLabel)}</span><h2 dir="auto">${h(item.title)}</h2><p class="course-item-status">רשומה ${item.legacyId} מהאתר הקודם · דף לימוד בהכנה</p></div><label class="course-study-mark"><input type="checkbox" data-course-learned="${h(item.id)}" ${engine().getLearned(state,item.id)?'checked':''} aria-label="למדתי: ${h(item.title)}"><span>למדתי</span></label></li>`).join('')}</ol>${!result.items.length?'<button class="button" data-course-action="reset">הצגת כל הרשימה</button>':''}<div class="course-pagination"><button class="button" data-course-action="previous" ${result.hasPrevious?'':'disabled'}>הקודם</button><span>עמוד ${result.page} מתוך ${Math.max(1,result.pageCount)}</span><button class="button" data-course-action="next" ${result.hasNext?'':'disabled'}>הבא</button></div>`;
+    return `<p class="course-result-count" role="status" aria-live="polite">${result.filteredCount?`${result.from}–${result.to} מתוך ${result.filteredCount} רשומות`:'לא נמצאו רשומות מתאימות'}</p><ol class="course-prep-list" start="${result.from||1}">${result.items.map(item=>`<li class="course-prep-item"><div><span class="course-item-topic" dir="auto">${h(item.themeLabel)}</span><h2 dir="auto">${h(item.title)}</h2><p class="course-item-status">רשומה ${item.legacyId} מהאתר הקודם · ${isSample(item)?'דף לדוגמה — לבדיקת המבנה':'דף לימוד בהכנה'}</p>${isSample(item)?`<a class="button primary" href="${h(item.lessonUrl)}">פתיחת דף הדוגמה ←</a>`:''}</div><label class="course-study-mark"><input type="checkbox" data-course-learned="${h(item.id)}" ${engine().getLearned(state,item.id)?'checked':''} aria-label="למדתי: ${h(item.title)}"><span>למדתי</span></label></li>`).join('')}</ol>${!result.items.length?'<button class="button" data-course-action="reset">הצגת כל הרשימה</button>':''}<div class="course-pagination"><button class="button" data-course-action="previous" ${result.hasPrevious?'':'disabled'}>הקודם</button><span>עמוד ${result.page} מתוך ${Math.max(1,result.pageCount)}</span><button class="button" data-course-action="next" ${result.hasNext?'':'disabled'}>הבא</button></div>`;
   }
   function map() {
     return `<section class="course-prep"><header class="page-heading course-heading"><span class="eyebrow">${h(course.title)}</span><h1>הכנה לבחינה</h1><p class="subtitle">מתחילים מחומרי הקורס ומהמחקר שכבר נאסף.</p></header><section class="panel course-start"><div><h2>מחברים את חומרי הקורס</h2><p>קישור קובצי ה־PDF מאפשר לפתוח אותם כאן, בדפדפן הזה. הקבצים נשארים אצלך.</p></div><button class="button primary" data-action="source-manager">קישור חומרי הקורס</button></section><div id="course-summary">${summary()}</div><aside class="notice neutral"><strong>רשימת ההכנה בבנייה</strong><p>הכותרות והחלוקה לנושאים נשמרו מהאתר הקודם. מיקוד הבחינה, ההפניות והתוכן עדיין דורשים בדיקה מול חומרי הקורס. הרשימה אינה סילבוס מאושר, ודפי לימוד ופתרונות יתווספו בהמשך.</p></aside><section aria-label="רשומות מהאתר הקודם">${controls()}<p class="course-progress-note">״למדתי״ הוא דיווח שלך, שאפשר לבטל. הסימון אינו אישור לפתרון עצמאי או למוכנות לבחינה.</p><div id="course-results">${resultList()}</div></section></section>`;
@@ -94,5 +99,5 @@ window.StudyCourseSetup = (() => {
     const focusTarget=document.querySelector(`[data-course-action="${action}"]:not(:disabled)`)||document.querySelector('#course-results .course-result-count');
     if(focusTarget){focusTarget.tabIndex=-1;focusTarget.focus({preventScroll:true});}
   });
-  return {load,render,settings,afterRender:()=>{}};
+  return {load,render,settings,family:id=>rows.find(item=>item.id===id),afterRender:()=>{}};
 })();

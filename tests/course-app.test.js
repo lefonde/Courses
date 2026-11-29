@@ -39,7 +39,7 @@ function application(search = '?course=advanced-algorithms') {
     StudyTheme:{apply(){}}, saveQueue:Promise.resolve(), notify:message=>events.push({notice:message}),
     StudyCourseSetup:{render:page=>{events.push({setup:page});return '<p>Selected course</p>';},afterRender(){}},
     StudyLessons:{reader(){throw new Error('Random Algorithms lesson must not render');}},
-    StudyExamProblems:{reader(){throw new Error('Random Algorithms problem must not render');}},
+    StudyExamProblems:{reader(){events.push({problem:context.location.hash});return '<p>Course problem</p>';},afterRender(){events.push('problem-rendered');}},
     StudyReference:{reader(){throw new Error('Random Algorithms glossary must not render');}}
   };
   vm.createContext(context);
@@ -96,7 +96,7 @@ test('switching resumes the target course route without overwriting its saved lo
 });
 
 test('unsupported Advanced Algorithms routes cannot call legacy course readers or save a false resume route', () => {
-  for (const route of ['#lesson/synthetic/part','#exam-problem/synthetic','#reference/synthetic','#schedule','#flashcards']) {
+  for (const route of ['#lesson/synthetic/part','#reference/synthetic','#schedule','#flashcards']) {
     const h = application();h.context.location.hash = route;h.context.render();
     assert.equal(h.events.some(event=>event.setup), false, route);
     assert.match(h.get('#main').innerHTML, /href="#exam-map"/);
@@ -106,6 +106,13 @@ test('unsupported Advanced Algorithms routes cannot call legacy course readers o
   const h = application();h.context.location.hash = '';h.context.render();
   assert.equal(h.context.page, 'exam-map');
   assert.equal(h.events.find(event=>event.setup).setup, 'exam-map');
+});
+
+test('Advanced Algorithms problem routes reach the shared course-scoped reader and retain their address', () => {
+  const h=application();h.context.location.hash='#exam-problem/legacy-1';h.context.render();
+  assert.deepEqual(h.events,[{problem:'#exam-problem/legacy-1'},'problem-rendered']);
+  assert.equal(h.get('#main').innerHTML,'<p>Course problem</p>');
+  assert.equal(h.data.get(h.context.courseLocationKey(h.context.currentCourse)),'#exam-problem/legacy-1');
 });
 
 test('invalid course context shows recovery links without bootstrapping progress or fetching data', async () => {
@@ -161,7 +168,11 @@ test('setup refuses foreign-course and malformed research before rendering impor
     value=>{value.courseId='random-algorithms';},
     value=>{value.items[0].legacyId='<img src=x onerror=alert(1)>';},
     value=>{value.items[0].legacyId=2;},
-    value=>{value.items.push({...value.items[0]});}
+    value=>{value.items.push({...value.items[0]});},
+    value=>{value.items[0].lessonUrl='javascript:alert(1)';value.items[0].pageStatus='sample';},
+    value=>{value.items[0].lessonUrl='#exam-problem/legacy-2';value.items[0].pageStatus='sample';},
+    value=>{value.items[0].lessonUrl='#exam-problem/legacy-1';},
+    value=>{value.items[0].lessonUrl='#exam-problem/legacy-1';value.items[0].pageStatus='sample';value.items[0].contentStatus='ready';}
   ]) {
     const payload=backlog();mutate(payload);const h=setupHarness(payload);
     await assert.rejects(h.ui.load());
@@ -170,6 +181,17 @@ test('setup refuses foreign-course and malformed research before rendering impor
   const payload=backlog();payload.items[0].title='<img src=x onerror=alert(1)>';
   const h=setupHarness(payload);await h.ui.load();const html=h.ui.render('exam-map');
   assert.match(html,/&lt;img/);assert.doesNotMatch(html,/<img/);
+});
+
+test('a template sample is reachable without approving its content or recording learning', async () => {
+  const payload=backlog();Object.assign(payload.items[0],{pageStatus:'sample',lessonUrl:'#exam-problem/legacy-1'});
+  const h=setupHarness(payload),before=JSON.stringify(h.context.state);await h.ui.load();
+  const html=h.ui.render('exam-map');
+  assert.match(html,/href="#exam-problem\/legacy-1"/);
+  assert.match(html,/דפי דוגמה זמינים/);assert.match(html,/דף לדוגמה — לבדיקת המבנה/);
+  assert.equal(h.ui.family('legacy-1').contentStatus,'needs-review');
+  assert.equal(h.ui.family('not-registered'),undefined);
+  assert.equal(JSON.stringify(h.context.state),before);
 });
 
 test('failed explicit study save restores the checkbox and retains the previous state', async () => {

@@ -57,9 +57,11 @@ test('the second course isolates storage and enables only available routes', () 
   assert.equal(advanced.current().planner, false);
   assert.equal(advanced.current().examSummary, null);
   assert.equal(advanced.current().offeringKind, 'setup');
-  for (const page of ['exam-map', 'library', 'readiness']) assert.equal(advanced.supports(page), true);
-  for (const page of ['schedule', 'lessons', 'lesson/example', 'reference', 'exam-problem/example', 'flashcards']) assert.equal(advanced.supports(page), false);
+  for (const page of ['exam-map', 'exam-problem/example', 'library', 'readiness']) assert.equal(advanced.supports(page), true);
+  for (const page of ['schedule', 'lessons', 'lesson/example', 'reference', 'flashcards']) assert.equal(advanced.supports(page), false);
   assert.equal(random.supports('#exam-problem/example'), true);
+  assert.notEqual(advanced.dataPath('examProblemPages'), random.dataPath('examProblemPages'));
+  assert.notEqual(advanced.dataPath('examProblemBase'), random.dataPath('examProblemBase'));
   assert.equal(advanced.dataPath('schedule'), null);
   assert.equal(advanced.dataPath('constructor'), null);
   assert.equal(advanced.dataPath('../data/curriculum.json'), null);

@@ -52,5 +52,36 @@
 .problem-bottom-links{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:20px;font-size:13px}
 .exam-problem :focus-visible,.study-math-block:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .exam-problem h2:focus,.exam-problem h1:focus{outline:none}
+/* Reusable question-page sample. Existing lesson presentation is preserved. */
+.problem-template{max-width:1040px}
+.problem-template .problem-heading{padding-bottom:30px}
+.problem-template .problem-kicker{align-items:center;gap:10px;font-size:12px}
+.problem-template .problem-kicker>span+span::before{content:"/";margin-inline-end:10px;color:var(--muted)}
+.problem-template .problem-heading h1{max-width:800px;font-size:clamp(28px,3.4vw,46px);line-height:1.35;margin-top:16px}
+.problem-template .problem-lead{max-width:720px;font-size:18px}
+.problem-preview-notice{max-width:800px;padding:14px 18px;margin:20px 0 24px;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:9px;background:var(--panel)}
+.problem-preview-notice strong{font-size:13px;font-weight:600;color:var(--gold)}
+.problem-preview-notice p{font-size:13px;line-height:1.85;color:var(--muted);margin:4px 0 0}
+.problem-template .problem-body{max-width:800px}
+.problem-template .problem-nav{gap:4px;justify-content:flex-start;padding-block:12px}
+.problem-template .problem-nav button{padding-inline:16px}
+.problem-template .problem-body>section{margin-block:42px 64px}
+.problem-template .problem-body .problem-section-label{color:var(--accent);font-size:12px;font-weight:600;line-height:1.5;margin:0 0 12px}
+.problem-template .problem-body h2{font-size:26px;line-height:1.5;padding-bottom:16px;margin-bottom:22px}
+.problem-template .problem-body .problem-meta{color:var(--muted);font-size:13px;line-height:1.85;margin:12px 0 20px}
+.problem-template .problem-question{background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--accent);padding:18px 24px;border-radius:10px;margin:20px 0}
+.problem-template .problem-question>:first-child{margin-top:0}
+.problem-template .problem-question>:last-child{margin-bottom:0}
+.problem-template .problem-answer-summary{background:var(--panel-2);padding:16px 20px;margin-block:22px 6px;border-radius:8px}
+.problem-template .problem-answer-summary>strong{color:var(--accent);font-size:13px}
+.problem-template .problem-body details{margin-block:12px}
+.problem-template .problem-body .problem-hint summary{color:var(--muted)}
+.problem-template .problem-body .problem-solution>summary{font-weight:600}
+.problem-template .problem-body .problem-solution h3{margin-top:28px}
+.problem-template .problem-body .text-btn{white-space:normal;overflow-wrap:anywhere}
+.problem-template .problem-authoring{border-top:1px solid var(--line);margin-top:30px;padding-top:20px}
+.problem-template .problem-authoring .button{font-size:13px;white-space:normal}
+@media(max-width:760px){.problem-template .problem-lead{font-size:16px}.problem-template .problem-nav button{font-size:12px;padding-inline:10px}.problem-template .problem-body>section{margin-block:28px 44px}.problem-template .problem-body h2{font-size:23px}.problem-template .problem-question{padding:16px}.problem-preview-notice{padding:12px 14px}.problem-template .problem-answer-summary{padding:12px 14px}}
+@media print{.problem-template .problem-nav,.problem-template .problem-heading>.button,.problem-template .problem-authoring,.problem-template .problem-finish{display:none}.problem-template .problem-body{max-width:none}.problem-template .problem-body>section{break-inside:auto}.problem-template .problem-body details{break-inside:avoid}}
 @media(max-width:760px){.problem-nav{top:62px;gap:0;padding:6px 0}.problem-nav button{font-size:12px;padding:6px 9px}.problem-body{font-size:16px}.problem-body>section{scroll-margin-top:180px}.problem-body h2{font-size:23px}.problem-lead{font-size:16px}.problem-body details{padding-inline:14px}.problem-body .study-math-block{margin-inline:-3px}.problem-finish{padding:20px}}
 @media(max-width:420px){.problem-session{display:block}.problem-session>span{display:block}.problem-session>span+span{border:0;padding:0}.problem-body details{padding-inline:10px}.problem-body ul,.problem-body ol{padding-inline-start:20px}.problem-kicker{font-size:11px;gap:6px 12px}.problem-nav{position:static}.problem-body>section{scroll-margin-top:90px}.problem-finish{padding:18px}.problem-finish .problem-save-note{margin-inline-start:0}}
